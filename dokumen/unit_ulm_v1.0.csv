@@ -1,0 +1,4 @@
+unit_id,tingkat,nama,induk_id
+F01,FAK,Fakultas Perikanan dan Ilmu Kelautan,UNIV
+J01,JUR,Jurusan Sosial Ekonomi Perikanan,F01
+P01,PRODI,S-1 Sosial Ekonomi Perikanan,J01
