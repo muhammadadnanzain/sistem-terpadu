@@ -95,7 +95,7 @@
 
 const APP_VERSION = '1.18';
 // Ganti dengan OAuth Client ID (tipe Web application) dari Google Cloud Console.
-const CLIENT_ID = 'GANTI_DENGAN_OAUTH_CLIENT_ID.apps.googleusercontent.com';
+const CLIENT_ID = '436540061691-7kmrc1l897odv6v2tsti1772l5tm8q9a.apps.googleusercontent.com';
 const PUBLIC_CACHE_SEC = 60;
 
 // Izin yang dapat diatur admin per peran (kolom pada sheet "Izin").

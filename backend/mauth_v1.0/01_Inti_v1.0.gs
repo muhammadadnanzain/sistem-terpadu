@@ -9,7 +9,7 @@
 
 var APP_VERSION = '1.0';
 // OAuth Client ID (Web application) yang sama dengan yang dipakai di config frontend M-AUTH.
-var CLIENT_ID = 'GANTI_DENGAN_OAUTH_CLIENT_ID.apps.googleusercontent.com';
+var CLIENT_ID = '436540061691-7kmrc1l897odv6v2tsti1772l5tm8q9a.apps.googleusercontent.com';
 
 // Peran portal khusus: pengelola seluruh sistem.
 var PERAN_UTAMA = 'ADMIN_UTAMA';

@@ -3,6 +3,6 @@ window.MAUTH_CONFIG = {
   // URL Web App M-AUTH (berakhiran /exec) setelah Deploy
   API_URL: 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID/exec',
   // OAuth Client ID (Web application) — HARUS sama dengan CLIENT_ID di 01_Inti_v1.0.gs
-  GOOGLE_CLIENT_ID: 'GANTI_DENGAN_OAUTH_CLIENT_ID.apps.googleusercontent.com',
+  GOOGLE_CLIENT_ID: '436540061691-7kmrc1l897odv6v2tsti1772l5tm8q9a.apps.googleusercontent.com',
   NAMA_APP: 'Portal Sistem Informasi'
 };
