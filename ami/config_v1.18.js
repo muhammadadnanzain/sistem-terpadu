@@ -1,7 +1,7 @@
 // config_v1.18.js — satu-satunya file yang perlu Anda sesuaikan di sisi frontend.
 window.APP_CONFIG = {
   // URL Web App Apps Script (berakhiran /exec) setelah Deploy
-  API_URL: 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbx-SFH7AtlzZwgZ7GeIvfevyYb24XAaNy0_V86BWR7e_MrT6vZGBaN24FhvWygJwIUoHw/exec',
   // Mode masuk: 'google' (bawaan, Google Sign-In + sheet Users) atau 'mauth' (token dari portal/M-AUTH; backend: Script Property AUTH_MODE = mauth)
   AUTH_MODE: 'mauth',
   // OAuth Client ID (Web application) — HARUS sama dengan CLIENT_ID di 01_Inti_v1.18.gs. Dipakai bila AUTH_MODE = 'google'.
