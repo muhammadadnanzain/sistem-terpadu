@@ -7,6 +7,6 @@ window.APP_CONFIG = {
   // OAuth Client ID (Web application) — HARUS sama dengan CLIENT_ID di 01_Inti_v1.19.gs. Dipakai bila AUTH_MODE = 'google'.
   GOOGLE_CLIENT_ID: '436540061691-7kmrc1l897odv6v2tsti1772l5tm8q9a.apps.googleusercontent.com',
   // Alamat portal untuk tombol "Masuk melalui portal". Dipakai bila AUTH_MODE = 'mauth'.
-  PORTAL_URL: 'https://muhammadadnanzain.github.io/sistem-terpadu/portal/index_mauth_v1.0.html',
+  PORTAL_URL: 'https://muhammadadnanzain.github.io/sistem-terpadu/portal/index_mauth_v1.1.html',
   NAMA_APP: 'Sistem AMI Hirarki'
 };
