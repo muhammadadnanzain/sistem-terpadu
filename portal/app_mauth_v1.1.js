@@ -341,15 +341,28 @@ async function vModulKelola(v) {
 
 /* ============ Penetapan Khusus ============ */
 async function vPenetapan(v) {
-  var res = await Promise.all([api('penetapanList'), api('modulList'), api('penggunaList')]);
-  var pt = res[0].penetapan, mod = res[1].modul, pg = res[2].pengguna;
+  var res = await Promise.all([api('penetapanList'), api('modulList'), api('penggunaList'), muat('unit', 'unitList')]);
+  var pt = res[0].penetapan, mod = res[1].modul, pg = res[2].pengguna, unitAll = res[3].unit || [];
   v.innerHTML = '<div class="card"><h2>Penetapan khusus per pengguna</h2><p class="muted">Menimpa pemetaan peran untuk satu pengguna di satu sistem (mis. dosen yang bertugas sebagai auditor). Peran kosong = memblokir akses.</p><div class="bar"><button class="btn" id="tbh">+ Tambah penetapan</button></div>' +
     '<div class="scroll"><table><thead><tr><th>Email</th><th>Sistem</th><th>Peran di sistem</th><th>Lingkup (prodi / jurusan / fakultas)</th><th>Status</th><th></th></tr></thead><tbody>' +
     (pt.map(function (p) { return '<tr><td>' + esc(p.email) + '</td><td>' + esc(p.modul) + '</td><td>' + (p.peran_modul ? '<span class="badge">' + esc(p.peran_modul) + '</span>' : '<span class="badge bad">blokir</span>') + '</td><td>' + esc([p.lingkup_prodi, p.lingkup_jurusan, p.lingkup_fakultas].join(' / ') || '–') + '</td><td>' + (p.aktif ? 'aktif' : 'nonaktif') + '</td><td><button class="btn ghost sm" data-e="' + esc(p.email) + '" data-m="' + esc(p.modul) + '">Ubah</button> <button class="btn danger sm" data-h="' + esc(p.email) + '" data-m="' + esc(p.modul) + '">Hapus</button></td></tr>'; }).join('') || '<tr><td colspan="6" class="muted">Belum ada penetapan khusus.</td></tr>') + '</tbody></table></div></div>';
+  /* v1.1: dropdown pilihan ganda untuk lingkup data (prodi / jurusan / fakultas), diisi dari daftar unit */
+  function msel(id, judul, tingkat, nilai) {
+    var pilih = String(nilai || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    var daftar = unitAll.filter(function (u) { return u.tingkat === tingkat; });
+    pilih.forEach(function (x) { if (!daftar.some(function (u) { return u.unit_id === x; })) daftar.push({ unit_id: x, nama: '(tidak ada di daftar unit)' }); });
+    return '<details class="ms" id="' + id + '" data-j="' + esc(judul) + '"><summary>' + esc(judul) + '</summary><div class="msl">' +
+      (daftar.map(function (u) { return '<label><input type="checkbox" value="' + esc(u.unit_id) + '"' + (pilih.indexOf(u.unit_id) >= 0 ? ' checked' : '') + '> ' + esc(u.nama) + ' <small class="muted">' + esc(u.unit_id) + '</small></label>'; }).join('') || '<span class="muted">Belum ada unit.</span>') + '</div></details>';
+  }
+  function mselVal(id) { return Array.prototype.map.call(document.querySelectorAll('#' + id + ' input:checked'), function (x) { return x.value; }).join(','); }
+  function mselRingkas(id) {
+    var d = document.getElementById(id), n = d.querySelectorAll('input:checked'), j = d.getAttribute('data-j');
+    d.querySelector('summary').textContent = n.length ? j + ': ' + Array.prototype.map.call(n, function (x) { return x.value; }).join(', ') : j + ' (semua / ikut unit pengguna)';
+  }
   function form(p) {
     dialog('<h2>' + (p ? 'Ubah penetapan' : 'Tambah penetapan') + '</h2><label class="f">Pengguna</label><select id="te" style="width:100%"' + (p ? ' disabled' : '') + '>' + opsi(pg, function (x) { return x.email; }, function (x) { return x.nama + ' <' + x.email + '>'; }, p ? p.email : '') + '</select>' +
       '<div class="row2"><div><label class="f">Sistem</label><select id="tm" style="width:100%"' + (p ? ' disabled' : '') + '>' + opsi(mod, function (x) { return x.modul; }, function (x) { return x.nama; }, p ? p.modul : '') + '</select></div><div><label class="f">Peran di sistem</label><div id="tpw"></div></div></div>' +
-      '<label class="f">Lingkup data (opsional; kosong = ikut unit pengguna)</label><div class="row2"><input id="l1" placeholder="Prodi, mis. P02,P03" value="' + esc(p ? p.lingkup_prodi : '') + '"><input id="l2" placeholder="Jurusan" value="' + esc(p ? p.lingkup_jurusan : '') + '"></div><input id="l3" style="width:100%;margin-top:8px" placeholder="Fakultas" value="' + esc(p ? p.lingkup_fakultas : '') + '">' +
+      '<label class="f">Lingkup data (opsional; kosong = ikut unit pengguna)</label><div class="row2"><div>' + msel('l1', 'Prodi', 'PRODI', p ? p.lingkup_prodi : '') + '</div><div>' + msel('l2', 'Jurusan', 'JUR', p ? p.lingkup_jurusan : '') + '</div></div><div style="margin-top:8px">' + msel('l3', 'Fakultas', 'FAK', p ? p.lingkup_fakultas : '') + '</div>' +
       '<label class="f"><input type="checkbox" id="tk"' + (!p || p.aktif ? ' checked' : '') + '> Aktif</label><div class="bar" style="margin-top:12px"><button class="btn" id="sim">Simpan</button><button class="btn ghost" data-tutup>Batal</button></div>');
     /* v1.1: peran berupa dropdown sesuai daftar "Peran valid" sistem yang dipilih; bila daftar kosong (bebas) tetap kotak teks */
     function isiPeran() {
@@ -359,10 +372,11 @@ async function vPenetapan(v) {
       if (cur && valid.indexOf(cur) < 0) valid.push(cur);
       $('#tpw').innerHTML = '<select id="tp" style="width:100%"><option value="">(blokir: tanpa akses)</option>' + valid.map(function (x) { return '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>';
     }
+    ['l1', 'l2', 'l3'].forEach(function (id) { mselRingkas(id); document.getElementById(id).addEventListener('change', function () { mselRingkas(id); }); });
     isiPeran();
     $('#tm').onchange = function () { var t = $('#tp'); if (t) t.value = ''; isiPeran(); };
     $('#sim').onclick = async function () {
-      var r = await aksi(function () { return api('penetapanSave', { email: $('#te').value, modul: $('#tm').value, peran_modul: $('#tp').value.trim(), lingkup_prodi: $('#l1').value, lingkup_jurusan: $('#l2').value, lingkup_fakultas: $('#l3').value, aktif: $('#tk').checked }); });
+      var r = await aksi(function () { return api('penetapanSave', { email: $('#te').value, modul: $('#tm').value, peran_modul: $('#tp').value.trim(), lingkup_prodi: mselVal('l1'), lingkup_jurusan: mselVal('l2'), lingkup_fakultas: mselVal('l3'), aktif: $('#tk').checked }); });
       if (r) { tutup(); toast('Penetapan disimpan.'); render(); }
     };
   }
