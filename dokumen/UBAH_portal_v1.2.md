@@ -8,3 +8,7 @@ Halaman status dan galat (`shared/ui_status_v1.0.js`), dipakai portal:
 
 Backend: M-AUTH v1.2 (aksi `status` publik, `maintSave`).
 Semua uji adalah simulasi lokal.
+
+## AMI v1.20 (hanya frontend; backend AMI tetap v1.19)
+AMI membaca status pemeliharaan dari M-AUTH (`status`), diatur oleh Admin Utama di Dashboard portal.
+Non-admin melihat halaman pemeliharaan beserta pesan; admin tetap bisa masuk dan melihat banner. Ditambah splash, panduan, skeleton, dan halaman galat.
