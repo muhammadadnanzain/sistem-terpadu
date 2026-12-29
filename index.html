@@ -1,7 +1,23 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sistem Informasi Terpadu</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:60px auto;padding:0 18px;color:#1d2733}a.b{display:block;border:1px solid #dfe5ec;border-radius:10px;padding:14px 16px;margin:12px 0;text-decoration:none;color:#1559b7}a.b small{display:block;color:#667587}</style></head>
-<body><h1>Sistem Informasi Terpadu</h1>
-<a class="b" href="portal/index_mauth_v1.1.html"><b>Portal (M-AUTH)</b><small>Masuk dan buka sistem sesuai hak akses Anda</small></a>
-<a class="b" href="ami/index_v1.18.html"><b>Sistem AMI</b><small>Dashboard publik; masuk melalui portal</small></a>
-</body></html>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:60px auto;padding:0 18px;color:#1d2733}a.b{display:block;border:1px solid #dfe5ec;border-radius:10px;padding:14px 16px;margin:12px 0;text-decoration:none;color:inherit;background:#fff}a.b:hover{border-color:#1f6f5c}a.b b{display:block;color:#1f6f5c}a.b small{color:#5b6b7b}
+#st{display:inline-block;border-radius:99px;padding:2px 11px;font-size:13px;background:#eef1f5;color:#5b6b7b}#st.ok{background:#e3f4ec;color:#1e7a4c}#st.mt{background:#fff3cd;color:#7a5b00}
+#mt{display:none;background:#fff3cd;border:1px solid #f0c36d;color:#7a5b00;border-radius:8px;padding:10px 12px;margin:12px 0}</style></head>
+<body><h1>Sistem Informasi Terpadu</h1><p><span id="st">Memeriksa status…</span></p><div id="mt"></div>
+<a class="b" href="portal/index_mauth_v1.2.html"><b>Portal (M-AUTH)</b><small>Masuk dan buka sistem sesuai hak akses Anda</small></a>
+<a class="b" href="ami/index_v1.20.html"><b>Sistem AMI</b><small>Dashboard publik; masuk melalui portal</small></a>
+<script>
+(function () {
+  var URL = 'https://script.google.com/macros/s/AKfycby6Yd5D7beFtF6LajO6dOyI010OZUJ3JPW5B6iaRnvNIDj620FD81rnQGs6dyPpUPdS/exec', st = document.getElementById('st'), mt = document.getElementById('mt');
+  var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 8000);
+  fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'status' }), signal: ctl.signal })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j.ok) throw 0;
+      if (j.data.maintenance) { st.textContent = 'Pemeliharaan'; st.className = 'mt'; mt.style.display = 'block'; mt.textContent = 'Sistem sedang dalam pemeliharaan. ' + (j.data.pesan || ''); }
+      else { st.textContent = 'Sistem normal'; st.className = 'ok'; }
+    })
+    .catch(function () { st.textContent = 'Status tidak dapat diperiksa'; })
+    .then(function () { clearTimeout(t); });
+})();
+</script></body></html>
